@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear Quote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, trustworthy - a customer reading a big spend on their phone at night
+   IDEA: the quote behaves like a builder's estimate sheet with every line marked Locked / May change / After measurement
+   PICTURE: the phone screen itself, with a band bar showing how much of the total is firm
+   COLOUR and TYPE: warm charcoal + paper white, green for locked, amber for may-change, slate-blue for measurement; Outfit + Inter
+   LAYOUT: phone frame left, a short guide for evaluators right; stacks to phone only below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#efece6,#141210);--paper:light-dark(#ffffff,#1f1c19);--ink:light-dark(#2f2a27,#f1ede7);--mute:light-dark(#6f6862,#a9a199);--line:light-dark(#e4dfd8,#34302b);--lock:#2f8f5b;--may:#d98a1c;--meas:#4b6fb5;--acc:#2f2a27;--accInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark],:root:not([data-theme=light]) {--acc:light-dark(#2f2a27,#f1ede7);--accInk:light-dark(#fff,#1f1c19)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--meas);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.note{background:#2f2a27;color:#f1ede7;font-size:13px;text-align:center;padding:8px 16px}
+.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:48px;max-width:1100px;margin:0 auto;padding:32px max(4vw,16px);align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding:0}.guide{padding:24px 16px}.phone{border-radius:0!important;border:0!important;height:100dvh!important}}
+.phone{background:var(--paper);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.12);height:820px;position:relative;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.top .back{border:0;background:none;color:var(--ink);font-size:22px;width:44px;height:44px;margin:-10px 0 -10px -10px;border-radius:12px}
+.top h2{font-size:17px;font-weight:600}
+.scr{padding:18px;flex:1;overflow-y:auto}
+.foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px;background:var(--paper)}
+.btn{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--ink);background:var(--acc);color:var(--accInk);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.L{color:var(--lock);background:color-mix(in srgb,var(--lock) 12%,transparent)}
+.M{color:var(--may);background:color-mix(in srgb,var(--may) 14%,transparent)}
+.S{color:var(--meas);background:color-mix(in srgb,var(--meas) 14%,transparent)}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mute{color:var(--mute);font-size:13px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.big{font-family:"Baloo 2",sans-serif;font-size:34px;font-weight:700;letter-spacing:-.5px}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--ink)}
+.row:first-child{border-top:0}
+.row .nm{font-weight:500}
+.room{font-size:12px;color:var(--mute);margin:16px 0 2px;font-weight:600}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .in{background:var(--paper);width:100%;border-radius:22px 22px 0 0;padding:20px 18px 24px;transform:translateY(30px);transition:transform .25s}
+.sheet.on .in{transform:none}
+.range{position:relative;height:36px;margin:18px 0 6px}
+.range .track{position:absolute;top:15px;left:0;right:0;height:6px;border-radius:9px;background:var(--line)}
+.range .span{position:absolute;top:13px;height:10px;border-radius:9px}
+.range .pin{position:absolute;top:6px;width:3px;height:24px;background:var(--ink);border-radius:2px}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl b{font-family:"Baloo 2",sans-serif}
+.stamp{position:absolute;right:14px;top:14px;background:#e3eee6;color:#3f7350;border-radius:8px;padding:4px 9px;font:700 12px/1.2 Figtree,sans-serif;text-align:center}.stamp small{display:block;font:600 10px Figtree,sans-serif}
+.viewer{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--line);flex:none}
+.q{background:color-mix(in srgb,var(--meas) 10%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;font-weight:600}
+.seg button.on{border-color:var(--ink);background:var(--acc);color:var(--accInk)}
+.guide h1{font-size:clamp(28px,4vw,40px);margin-bottom:12px;text-wrap:balance}
+.guide p{max-width:60ch}
+.steps{list-style:none;padding:0;margin:20px 0}
+.steps li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.steps button{border:0;background:none;color:var(--ink);text-align:left;padding:0;font-weight:600;min-height:28px}
+.steps li.cur button{text-decoration:underline;text-underline-offset:4px}
+.n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-size:13px;flex:none}
+</style>
+<div class="note">Concept prototype for a Livspace PM case study by Prakash. Not an official Livspace page. All numbers are illustrative sample data.</div>
+
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="top"><button class="back" id="back" aria-label="Back" hidden>&larr;</button><h2 id="ttl">Your quote</h2></div>
+    <div class="scr" id="scr"></div>
+    <div class="foot" id="foot"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
+  </div>
+
+  <div class="guide">
+    <h1>Clear Quote: see what is fixed before you pay</h1>
+    <p>The first quote is an estimate. Parts of it change after site measurement and detailed design, and the full cash refund window after booking is short. This flow tags every line as Locked, May change or After measurement, and shows a likely final range, so the customer and their family know the worst case before paying the booking amount.</p>
+    <ol class="steps" id="steps"></ol>
+    <p class="mute">Try it end to end: share with family, open as Papa, ask on the false ceiling line, switch to Riya and reply, then go back to Anil's view. Or re-tag a line as the designer and watch the range update.</p>
+    <p class="mute">Sample: 2BHK in Hyderabad, first quote ₹6,12,400. Ranges per line are illustrative, standing in for first-quote vs final-quote history from past projects of the same type.</p>
+  </div>
+</div>
+
+<script>
+{
+  // ---------- sample quote (illustrative) ----------
+  // t: L = locked, M = may change, S = depends on site measurement
+  // lo/hi: illustrative % movement from past similar projects
+  const items = [
+    {id:"k", inc:"18 mm BWP plywood carcass, laminate shutters, soft-close hinges and channels, quartz countertop", exc:"Appliances, chimney, sink and tap",room:"Kitchen",name:"Modular kitchen, base + wall units",amt:185000,t:"L",why:"Sizes come from your approved layout. Cabinet and hardware prices are fixed once you book."},
+    {id:"w1", inc:"18 mm plywood, 2 sliding shutters with mirror panel, loft, internal drawers", exc:"Wardrobe lights",room:"Master bedroom",name:"Sliding wardrobe, 7 ft",amt:96000,t:"L",why:"Fixed size and finish chosen in the meeting."},
+    {id:"w2", inc:"Hinged wardrobe, study table with 2 drawers, laminate finish", exc:"Study chair",room:"Kids room",name:"Hinged wardrobe + study unit",amt:72000,t:"L",why:"Fixed size and finish chosen in the meeting."},
+    {id:"tv", inc:"Wall-mounted unit, fluted back panel, 2 drawers", exc:"TV mounting bracket",room:"Living",name:"TV unit with back panel",amt:38000,t:"L",why:"Fixed size and finish chosen in the meeting."},
+    {id:"fc", inc:"Gypsum ceiling, about 220 sq ft (to be measured), cove profile, finishing", exc:"Light fixtures (in Lights and decor)",room:"Living",name:"False ceiling with cove light",amt:62000,t:"S",lo:-5,hi:15,why:"Charged per square foot. The area is estimated from the floor plan and confirmed at site measurement.",seen:"Similar 2BHK projects in Hyderabad"},
+    {id:"el", inc:"New points and rewiring as per layout, about 24 points (to be counted)", exc:"Main panel replacement",room:"Whole home",name:"Electrical points and wiring",amt:48000,t:"S",lo:0,hi:20,why:"The number of new points depends on what already exists in the flat. The electrician counts them at measurement.",seen:"Similar 2BHK projects in Hyderabad"},
+    {id:"pt", inc:"2 coats emulsion on walls and ceilings, 1 coat primer, minor putty", exc:"Texture or wallpaper",room:"Whole home",name:"Painting, walls and ceiling",amt:54000,t:"M",lo:-5,hi:10,why:"Depends on the final paint brand and wall condition after possession.",seen:"Similar 2BHK projects in Hyderabad"},
+    {id:"cv", inc:"Minor breaking and plastering, debris removal", exc:"Structural changes, plumbing re-routing",room:"Whole home",name:"Civil and site work",amt:22000,t:"M",lo:0,hi:25,why:"Small breaking, plastering and debris removal. Usually only known once work starts.",seen:"Similar 2BHK projects in Hyderabad"},
+    {id:"lt", inc:"Cove strips, 8 downlights, 1 pendant, curtain rods", exc:"Decor accessories",room:"Whole home",name:"Lights and decor",amt:35400,t:"M",lo:-10,hi:10,why:"You may swap fixtures during detailed design. You control this line.",seen:"Similar 2BHK projects in Hyderabad"}
+  ];
+  const tagName = {L:"Locked",M:"May change",S:"After measurement"};
+  const total = items.reduce((s,i)=>s+i.amt,0);
+  const fee = Math.max(Math.round(total*0.10), 49000); // 10% of quote or Rs 49,000, whichever is higher (Livspace terms, checked 6 Dec 2026)
+  // default movement per tag when a designer re-tags a line (illustrative)
+  const defRange = {L:[0,0], S:[-5,15], M:[-5,10]};
+  items.forEach(i=>{ i.base = {lo:i.lo, hi:i.hi, t:i.t}; });
+  const rng = i => i.t==="L" ? [0,0] : (i.t===i.base.t && i.base.lo!==undefined ? [i.base.lo,i.base.hi] : defRange[i.t]);
+  let lo, hi;
+  const recompute = () => { lo = items.reduce((s,i)=>s+i.amt*(1+rng(i)[0]/100),0); hi = items.reduce((s,i)=>s+i.amt*(1+rng(i)[1]/100),0); };
+  recompute();
+  const sumBy = t => items.filter(i=>i.t===t).reduce((s,i)=>s+i.amt,0);
+  const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+  const lakh = n => "₹" + (n/100000).toFixed(2) + "L";
+
+  // ---------- screens ----------
+  const $ = id => document.getElementById(id);
+  let stack = [], booked = false, shared = false, seenHelp = false, viewer = "anil", questions = [], curLine = null;
+  const flow = [["wa","Designer shares the quote (no account needed)"],["quote","Homeowner sees what's fixed and the likely range"],["line","Explore why a line may change"],["family","Share with family"],["papa","Papa reviews and asks a question"],["inbox","Designer replies with context"],["after","Next steps before paying"],["pay","Book"],["designer","Designer view: set line tags"]];
+
+  const tag = t => `<span class="tag ${t}">${tagName[t]}</span>`;
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const lineRows = () => [...new Set(items.map(i=>i.room))].map(r=>`<div class="room">${r}</div>`+items.filter(i=>i.room===r).map(i=>`
+        <button class="row" data-line="${i.id}"><span><span class="nm">${i.name}</span><br>${tag(i.t)}${questions.some(q=>q.line===i.id)?' <span class="mute">· 1 question</span>':''}</span><span class="money">${inr(i.amt)}</span></button>`).join("")).join("");
+  const suggest = i => { const [a,b]=rng(i); return i.t==="L" ? `${i.why} This line is fixed unless you change the design.` : `${i.why} On similar homes it moved between ${a}% and +${b}%. We confirm it at site measurement, before you approve the final quote.`; };
+  const qList = (forDesigner) => questions.length ? questions.map(q=>{ const i=items.find(x=>x.id===q.line); return `
+        <div class="card" style="padding:12px"><div class="mute">${esc(q.from)} asked on <b style="color:var(--ink)">${i.name}</b></div>
+        <div style="margin:4px 0 8px">“${esc(q.text)}”</div>
+        ${q.reply ? `<div class="q"><b>Riya (designer):</b> ${esc(q.reply)}</div>` :
+          forDesigner ? `<textarea id="r-${q.id}" rows="4" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)">${esc(suggest(i))}</textarea>
+          <button class="btn" data-reply="${q.id}" style="width:100%;margin-top:8px">Send reply</button><div class="mute" style="margin-top:6px">Draft filled from the line's reason and past range. Edit before sending.</div>` :
+          `<div class="mute">Waiting for Riya's reply</div>`}</div>`; }).join("") : `<p class="mute">No questions yet.</p>`;
+
+  const screens = {
+    wa:{title:"Riya · Designer", body:()=>`
+      <div style="background:color-mix(in srgb,var(--lock) 8%,var(--paper));margin:-18px;padding:18px;min-height:calc(100% + 36px)">
+        <div class="mute" style="text-align:center;margin:4px 0 14px">Today</div>
+        <div style="background:var(--paper);border-radius:14px 14px 14px 4px;padding:12px 14px;max-width:88%;box-shadow:0 1px 2px rgba(0,0,0,.08)">
+          Hi Anil, thanks for meeting us today. Your first quote is ready. I've marked which parts are fixed and which may change after site measurement, so you and your family can see the full picture.
+          <div class="mute" style="text-align:right;margin-top:4px">7:42 pm</div>
+        </div>
+        <button class="row" data-go="quote" style="background:var(--paper);border-radius:14px;padding:12px 14px;margin-top:10px;max-width:88%;display:block;border:1px solid var(--line)">
+          <b>Your 2BHK quote · ₹6,12,400</b><br><span class="mute">Likely final ${lakh(lo)} – ${lakh(hi)} · tap to open</span>
+          <div class="bar" style="margin:10px 0 0"><i style="width:${sumBy("L")/total*100}%;background:var(--lock)"></i><i style="width:${sumBy("S")/total*100}%;background:var(--meas)"></i><i style="width:${sumBy("M")/total*100}%;background:var(--may)"></i></div>
+        </button>
+        <p class="mute" style="margin-top:18px">Sample chat. In the product this is the link the designer sends after the meeting.</p>
+      </div>`, foot:()=>`<button class="btn" data-go="quote">Open quote</button>`},
+
+    designer:{title:"Designer: tag the quote", body:()=>`
+      <p style="margin:0 0 10px">Tags default by category. Change any line; the customer link updates at once.</p>
+      ${items.map(i=>`<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${i.name}</b><span class="money">${inr(i.amt)}</span></div>
+        <div class="seg" role="group" aria-label="Tag for ${i.name}">${["L","S","M"].map(t=>`<button data-tag="${i.id}:${t}" class="${i.t===t?"on":""}">${tagName[t]}</button>`).join("")}</div></div>`).join("")}
+      <p class="mute">Range for a line comes from past projects of the same category, city and home size. Lines with fewer than 30 past projects show the tag and reason only.</p>`,
+      foot:()=>`<button class="btn" data-go="quote">See customer view</button>`},
+
+    quote:{title:"Your quote", body:()=>{ viewer="anil";
+      const rooms=[...new Set(items.map(i=>i.room))];
+      return `
+      <div class="card" style="position:relative">
+        <div class="stamp">${Math.round(sumBy("L")/total*100)}% fixed<small>today</small></div>
+        <div class="mute">First quote total</div>
+        <div class="big money">${inr(total)}</div>
+        <div class="mute">Likely final: <b class="money" style="color:var(--ink)">${lakh(lo)} – ${lakh(hi)}</b></div>
+        <div class="bar" aria-hidden="true">
+          <i style="width:${sumBy("L")/total*100}%;background:var(--lock)"></i>
+          <i style="width:${sumBy("S")/total*100}%;background:var(--meas)"></i>
+          <i style="width:${sumBy("M")/total*100}%;background:var(--may)"></i>
+        </div>
+        <div class="legend">
+          <span>${tag("L")} ${Math.round(sumBy("L")/total*100)}%</span>
+          <span>${tag("S")} ${Math.round(sumBy("S")/total*100)}%</span>
+          <span>${tag("M")} ${Math.round(sumBy("M")/total*100)}%</span>
+        </div>
+      </div>
+      ${seenHelp?"":`<div class="card" style="background:color-mix(in srgb,var(--meas) 8%,var(--paper))"><b>How to read this quote</b>
+        <div style="margin-top:6px">${tag("L")} won't change unless you change the design.</div>
+        <div style="margin-top:4px">${tag("S")} confirmed when we measure your home.</div>
+        <div style="margin-top:4px">${tag("M")} can move a little; tap to see how much on similar homes.</div>
+        <button class="btn ghost" data-help style="width:100%;margin-top:10px;min-height:44px">Got it</button></div>`}
+      <p class="mute" style="margin:0 0 4px">Tap any line to see why it is fixed or may move.</p>
+      ${lineRows()}
+      `}, foot:()=>`<button class="btn ghost" data-go="family">Share with family</button><button class="btn" data-go="after">Next: booking</button>`},
+
+    family:{title:"Share with family", body:()=>{ viewer="anil"; return `
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:6px">One link for everyone deciding</h3>
+        <p class="mute" style="margin:0 0 12px">They see the same tags and ranges, with a plain note on each line. No account or login needed.</p>
+        <button class="btn" id="shareBtn" style="width:100%">${shared?"Link copied · sent to Papa":"Copy family link"}</button>
+      </div>
+      <div class="room">Who has opened it</div>
+      <div class="viewer"><div class="av">A</div><div style="flex:1"><b>Anil (you)</b><div class="mute">Opened today, 7:45 pm</div></div></div>
+      <div class="viewer"><div class="av">P</div><div style="flex:1"><b>Papa</b><div class="mute">${shared?"Link received":"Not shared yet"}</div></div>
+        ${shared?`<button class="btn ghost" data-go="papa" style="flex:none;min-height:40px;padding:0 12px">Open as Papa</button>`:""}</div>
+      <div class="room">Questions on the quote</div>
+      ${qList(false)}
+      <p class="mute">Names and messages are sample content.</p>
+      `}, foot:()=>`<button class="btn ghost" data-go="quote">Back to quote</button><button class="btn" data-go="after">Next: booking</button>`},
+
+    papa:{title:"Shared by Anil", body:()=>{viewer="papa"; return `
+      <div class="card" style="background:color-mix(in srgb,var(--meas) 8%,var(--paper))"><b>You're viewing as Papa (family)</b><div class="mute">No account needed. Tap any line to see why it may move, or ask Riya a question.</div></div>
+      <div class="card"><div class="mute">Quote total</div><div class="big money">${inr(total)}</div>
+        <div class="mute">Likely final: <b class="money" style="color:var(--ink)">${lakh(lo)} – ${lakh(hi)}</b></div></div>
+      ${lineRows()}`}, foot:()=>`<button class="btn" data-go="inbox">Switch to designer (Riya)</button>`},
+
+    inbox:{title:"Riya · Customer questions", body:()=>{viewer="riya"; return `
+      <p style="margin:0 0 10px">Questions from Anil's family, each tied to a quote line.</p>${qList(true)}`},
+      foot:()=>`<button class="btn" data-go="family">Back to Anil's view</button>`},
+
+    after:{title:"Before you pay", body:()=>`
+      <div class="card">
+        <div class="mute">Booking amount</div>
+        <div class="big money">${inr(fee)}</div>
+        <div class="mute">10% of the quote or ₹49,000, whichever is higher, adjusted against your project. Price, fee and refund terms are unchanged.</div>
+      </div>
+      <h3 style="font-size:17px;margin:6px 0 4px">What happens after you pay</h3>
+      <ol class="tl">
+        <li><b>Can wait?</b><div>Not ready yet? <button class="btn ghost" data-save style="min-height:36px;padding:0 12px;flex:none">Save this quote for later</button> <span class="mute">We'll check in near your possession date, not before.</span></div></li>
+        <li><b>Day 0</b><div>Booking confirmed. <span class="mute">Full cash refund if you cancel within 72 hours. After that, store credit (not cash) until site measurement or 180 days.</span></div></li>
+        <li><b>Week 1</b><div>Site measurement. ${tag("S")} lines are confirmed here.</div></li>
+        <li><b>Week 2–3</b><div>Detailed design. You can still change finishes, lights and decor.</div></li>
+        <li><b>Week 3</b><div>Final quote shared. We show each line that moved and why, against today's range.</div></li>
+        <li><b>Then</b><div>You approve the final quote before production starts.</div></li>
+      </ol>
+      <div class="card" style="margin-top:12px">
+        <div class="mute">Worst case today</div>
+        <div style="font-weight:600" class="money">${inr(hi)} <span class="mute">(+${inr(hi-total)} on the first quote)</span></div>
+      </div>
+      `, foot:()=>`<button class="btn ghost" data-back>Back</button><button class="btn" data-go="pay">Pay ${inr(fee)}</button>`},
+
+    pay:{title:"Booked", body:()=>{booked=true;return `
+      <div style="text-align:center;padding:40px 8px">
+        <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="var(--lock)"/><path d="M26 43l11 11 21-23" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 style="font-size:26px;margin:18px 0 8px">Your project is booked</h2>
+        <p class="mute">Prototype only: no payment was taken.</p>
+        <div class="card" style="text-align:left">
+          <div class="mute">Your likely range is saved</div>
+          <div style="font-weight:600" class="money">${lakh(lo)} – ${lakh(hi)}</div>
+          <div class="mute">If the final quote lands outside it, your designer explains each line.</div>
+        </div>
+      </div>`}, foot:()=>`<button class="btn ghost" data-reset>Start again</button>`}
+  };
+
+  // ---------- line detail sheet ----------
+  function openLine(id){
+    const i = items.find(x=>x.id===id);
+    let h = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h3 style="font-size:19px">${i.name}</h3><button class="back" data-close aria-label="Close" style="border:0;background:none;color:var(--ink);font-size:22px;width:44px;height:44px;margin:-10px -10px 0 0">&times;</button></div>
+      <div style="margin:8px 0 12px">${tag(i.t)} <span class="money" style="font-weight:600;margin-left:6px">${inr(i.amt)}</span></div>
+      <div class="card" style="padding:12px;margin:0 0 10px"><div class="mute" style="font-weight:600">What's included</div><div>${i.inc}</div>
+        <div class="mute" style="font-weight:600;margin-top:6px">Not included</div><div>${i.exc}</div></div>
+      <p style="margin:0 0 8px">${i.t===i.base.t ? i.why : (i.t==="L" ? "Your designer has fixed this line." : "Your designer marked this line as able to move. Range shown is the default for this tag.")}</p>`;
+    if(i.t!=="L"){
+      const [rl, rh] = rng(i); const a=i.amt*(1+rl/100), b=i.amt*(1+rh/100);
+      // scale bar from -30% to +30%
+      const pos = p => (p+30)/60*100;
+      const col = i.t==="S"?"var(--meas)":"var(--may)";
+      h += `<div class="range" aria-label="Range ${rl}% to +${rh}%"><div class="track"></div>
+        <div class="span" style="left:${pos(rl)}%;width:${pos(rh)-pos(rl)}%;background:${col}"></div>
+        <div class="pin" style="left:calc(${pos(0)}% - 1px)"></div></div>
+        <div style="display:flex;justify-content:space-between" class="mute"><span>−30%</span><span>Quote</span><span>+30%</span></div>
+        <div class="card" style="margin-top:12px"><div class="mute">${i.seen||"Similar 2BHK projects in Hyderabad"} moved between</div>
+        <div style="font-weight:600" class="money">${rl}% and +${rh}% · ${inr(a)} – ${inr(b)}</div></div>`;
+    } else {
+      h += `<div class="card"><b>This line will not change</b> unless you change the design.</div>`;
+    }
+    curLine = i.id;
+    h += `<button class="btn ghost" style="width:100%" data-ask>Ask Riya about this line</button><div id="asked"></div>`;
+    $("sheetIn").innerHTML = h;
+    $("sheet").classList.add("on");
+    markStep("line");
+  }
+  const closeSheet = () => $("sheet").classList.remove("on");
+
+  // ---------- render + navigation ----------
+  function show(name, push=true){
+    if(push && stack[stack.length-1]!==name) stack.push(name);
+    const s = screens[name];
+    $("ttl").textContent = s.title;
+    $("scr").innerHTML = s.body();
+    $("foot").innerHTML = s.foot();
+    $("back").hidden = stack.length<2 || name==="pay";
+    $("scr").scrollTop = 0;
+    closeSheet();
+    markStep(name);
+  }
+  function markStep(name){
+    [...$("steps").children].forEach(li=>li.classList.toggle("cur", li.dataset.s===name));
+  }
+  $("steps").innerHTML = flow.map((f,k)=>`<li data-s="${f[0]}"><span class="n">${k+1}</span><button data-jump="${f[0]}">${f[1]}</button></li>`).join("");
+
+  document.addEventListener("click", e=>{
+    const t = e.target.closest("button"); if(!t) { if(e.target.id==="sheet") closeSheet(); return; }
+    if(t.dataset.line) openLine(t.dataset.line);
+    else if(t.dataset.go) show(t.dataset.go);
+    else if(t.hasAttribute("data-back") || t.id==="back"){ stack.pop(); show(stack[stack.length-1]||"quote", false); }
+    else if(t.hasAttribute("data-close")){ closeSheet(); const cur=stack[stack.length-1]; if(cur==="quote"||cur==="papa") show(cur,false); }
+    else if(t.hasAttribute("data-reset")){ stack=[]; shared=false; seenHelp=false; questions=[]; items.forEach(i=>i.t=i.base.t); recompute(); show("wa"); }
+    else if(t.hasAttribute("data-save")){ t.textContent = "Saved. We'll check in near possession"; t.disabled = true; }
+    else if(t.hasAttribute("data-help")){ seenHelp=true; show("quote",false); }
+    else if(t.dataset.tag){ const [id,tg]=t.dataset.tag.split(":"); items.find(x=>x.id===id).t=tg; recompute(); show("designer",false); }
+    else if(t.hasAttribute("data-ask")) $("asked").innerHTML = `<textarea id="qtext" rows="2" style="width:100%;margin-top:10px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)">Why can this go up?</textarea><button class="btn" data-send style="width:100%;margin-top:8px">Send question</button>`;
+    else if(t.hasAttribute("data-send")){ const txt=($("qtext").value||"").trim(); if(!txt) return;
+      questions.push({id:questions.length+1, line:curLine, from: viewer==="papa"?"Papa":"Anil", text:txt, reply:null});
+      $("asked").innerHTML = `<div class="q">Sent to Riya. She sees it next to this line. <span class="mute">(prototype)</span></div>`; markStep("ask"); }
+    else if(t.dataset.reply){ const q=questions.find(x=>x.id==t.dataset.reply); q.reply=($("r-"+q.id).value||"").trim()||suggest(items.find(x=>x.id===q.line)); show("inbox",false); }
+    else if(t.id==="shareBtn"){ shared=true; try{navigator.clipboard.writeText(location.href).catch(()=>{})}catch(_){}; show("family",false); }
+    else if(t.dataset.jump){
+      const j=t.dataset.jump;
+      if(j==="line"){ stack=["quote"]; show("quote",false); openLine("fc"); }
+      else { if(j==="papa"||j==="inbox") shared=true; if(j==="inbox"&&!questions.length) questions.push({id:1,line:"fc",from:"Papa",text:"Why can this go up?",reply:null});
+        stack = (j==="wa"||j==="quote"||j==="designer")?[]:["quote"]; show(j); }
+    }
+  });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeSheet(); });
+
+  show("wa");
+}
+</script>
+</body>
+</html>
